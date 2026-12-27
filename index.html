@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#176b4d">
-  <meta name="description" content="自販機クリッカー">
+  <meta name="description" content="自販機を育てるクリック＆放置ゲーム">
   <title>自販機クリッカー</title>
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/main.js"></script>
@@ -12,25 +12,51 @@
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <p class="eyebrow">VENDING CLICKER</p>
-      <h1>自販機クリッカー</h1>
-      <p class="subtitle">ゲームの準備中です。</p>
+      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー</h1></div>
+      <div class="account-area">
+        <span id="account-state" class="account-state">ログイン状態を確認中…</span>
+        <button id="account-button" class="button button-light" type="button">アカウント</button>
+      </div>
     </header>
+
     <section class="status-panel" aria-label="ゲーム情報">
-      <div class="status-item"><span class="status-label">キャッシュ</span><strong id="cash-display">---</strong></div>
-      <div class="status-item"><span class="status-label">使用中のドリンク</span><strong id="drink-display">未設定</strong></div>
+      <div class="status-item"><span class="status-label">キャッシュ</span><strong id="cash-display">0円</strong></div>
+      <div class="status-item"><span class="status-label">クリック収益</span><strong id="income-display">+1円 / 回</strong></div>
     </section>
+
     <section class="main-panel">
-      <div class="drink-placeholder" aria-hidden="true">🥤</div>
-      <h2>ゲーム画面</h2>
-      <p>ドリンクやゲーム機能は、仕様が決まってから追加します。</p>
+      <p class="section-kicker">NOW SERVING</p>
+      <div id="drink-art" class="drink-art" aria-hidden="true">☕</div>
+      <h2 id="drink-name">エメラルドマウンテン</h2>
+      <p id="drink-description" class="muted">クリックしてキャッシュを獲得しよう！</p>
+      <button id="click-drink" class="drink-button" type="button" disabled>
+        <span>ドリンクをクリック</span><small>+1円</small>
+      </button>
+      <p id="game-lock-message" class="lock-message">ログインするとゲームを遊べます。</p>
     </section>
+
+    <section class="shop-panel">
+      <div class="section-heading"><div><p class="section-kicker">DRINK SHOP</p><h2>ドリンク</h2></div><span class="muted">購入して収益アップ</span></div>
+      <div class="drink-card">
+        <div class="drink-card-icon">💧</div>
+        <div class="drink-card-copy"><strong>い・ろ・は・す</strong><span>クリック収益 +2円 / 回</span><small>解放価格：100円</small></div>
+        <button id="buy-water" class="button button-primary" type="button" disabled>100円で解放</button>
+      </div>
+      <p id="shop-message" class="shop-message" aria-live="polite"></p>
+    </section>
+
     <nav class="section-nav" aria-label="ゲームメニュー">
-      <button type="button" disabled>ドリンク</button>
-      <button type="button" disabled>コレクション</button>
-      <button type="button" disabled>ガチャ</button>
+      <button type="button" class="nav-button active" disabled>ドリンク</button>
+      <button type="button" class="nav-button" disabled>コレクション（準備中）</button>
+      <button type="button" class="nav-button" disabled>ガチャ（準備中）</button>
     </nav>
     <footer class="app-footer">開発中 · Vending Clicker</footer>
   </main>
+
+  <dialog id="account-dialog" class="account-dialog">
+    <form method="dialog" class="dialog-top"><strong>アカウント</strong><button class="close-button" aria-label="閉じる">×</button></form>
+    <div id="account-content"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
