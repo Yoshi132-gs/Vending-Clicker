@@ -72,8 +72,8 @@ function showAuthForm(mode="login"){
     const identifier=$("auth-email").value.trim(),password=$("auth-password").value;
     const submit=e.currentTarget.querySelector('[type="submit"]');submit.disabled=true;
     try{
-      const account=usernameToAuthEmail(identifier);
       if(isRegister){
+        const account=usernameToAuthEmail(identifier);
         const credential=await createUserWithEmailAndPassword(auth,account.email,password);
         const uid=credential.user.uid;
         await setDoc(doc(db,"users",uid),{username:account.username,status:"pending",createdAt:serverTimestamp()});
