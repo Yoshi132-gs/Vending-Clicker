@@ -56,17 +56,21 @@ function render(){
 function showAuthForm(mode="login"){
   const isRegister=mode==="register";
   $("account-content").innerHTML=`
+    <div class="auth-tabs" role="tablist" aria-label="アカウント操作">
+      <button id="login-tab" class="auth-tab ${isRegister?"":"active"}" type="button" role="tab" aria-selected="${!isRegister}">ログイン</button>
+      <button id="register-tab" class="auth-tab ${isRegister?"active":""}" type="button" role="tab" aria-selected="${isRegister}">新規登録</button>
+    </div>
     <form id="auth-form" class="auth-form">
       <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
       <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" placeholder="@Yoshi132" required maxlength="21"></label>
       <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
       <div class="auth-actions">
-        <button class="button button-primary" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
-        <button id="switch-auth" class="button button-light" type="button">${isRegister?"ログインへ":"新規登録"}</button>
+        <button class="button button-primary auth-submit" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
       </div>
       <p class="auth-note">ユーザー名は半角英数字と _ の3〜20文字です（例：@Yoshi132）。パスワードは6文字以上にしてください。誰にも教えないでください。</p>
     </form>`;
-  $("switch-auth").addEventListener("click",()=>showAuthForm(isRegister?"login":"register"));
+  $("login-tab").addEventListener("click",()=>{if(isRegister)showAuthForm("login");});
+  $("register-tab").addEventListener("click",()=>{if(!isRegister)showAuthForm("register");});
   $("auth-form").addEventListener("submit",async(e)=>{
     e.preventDefault();if(state.busy)return;state.busy=true;
     const identifier=$("auth-email").value.trim(),password=$("auth-password").value;
