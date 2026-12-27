@@ -30,7 +30,7 @@ function usernameToAuthEmail(value){
 }
 function loginIdentifier(value){
   const input=value.trim();
-  if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(input)) return {username:null,email:input};
+  if(/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(input)) return {username:null,email:input};
   return usernameToAuthEmail(input);
 }
 
