@@ -125,3 +125,4 @@ $("buy-water").addEventListener("click",()=>{
   state.cash-=100;state.hasWater=true;state.currentDrink="water";$("shop-message").textContent="いろはすを解放しました！";render();
 });
 render();
+window.__vendingFirebaseReady = true;
