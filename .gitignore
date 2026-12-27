@@ -4,11 +4,13 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Dependencies and build output (if added later)
+# Dependencies and build output
 node_modules/
 dist/
 
-# Local environment files
+# Local secrets / environment
 .env
 .env.*
 !.env.example
+serviceAccountKey.json
+*-service-account*.json
