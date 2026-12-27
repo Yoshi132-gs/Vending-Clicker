@@ -20,6 +20,20 @@ const functions = getFunctions(app);
 const $ = (id) => document.getElementById(id);
 const state = { user:null, profile:null, admin:false, cash:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false };
 
+// Firebase Authentication requires an email-shaped identifier. This internal
+// address is only an authentication key; users do not need a real email.
+const USER_LOGIN_DOMAIN = "vending-machine-sc.firebaseapp.com";
+function usernameToAuthEmail(value){
+  const username=value.trim().replace(/^@/,"").toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("auth/invalid-username");
+  return {username, email:`${username}@${USER_LOGIN_DOMAIN}`};
+}
+function loginIdentifier(value){
+  const input=value.trim();
+  if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(input)) return {username:null,email:input};
+  return usernameToAuthEmail(input);
+}
+
 const drinks = {
   emerald:{name:"エメラルドマウンテン",icon:"☕",income:1},
   water:{name:"いろはす",icon:"💧",income:2}
@@ -44,40 +58,46 @@ function showAuthForm(mode="login"){
   $("account-content").innerHTML=`
     <form id="auth-form" class="auth-form">
       <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
-      <label>メールアドレス<input id="auth-email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" placeholder="@Yoshi132" required maxlength="21"></label>
       <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
       <div class="auth-actions">
         <button class="button button-primary" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
         <button id="switch-auth" class="button button-light" type="button">${isRegister?"ログインへ":"新規登録"}</button>
       </div>
-      <p class="auth-note">パスワードは他のサービスと使い回さず、誰にも教えないでください。</p>
+      <p class="auth-note">ユーザー名は半角英数字と _ の3〜20文字です（例：@Yoshi132）。パスワードは6文字以上にしてください。誰にも教えないでください。</p>
     </form>`;
   $("switch-auth").addEventListener("click",()=>showAuthForm(isRegister?"login":"register"));
   $("auth-form").addEventListener("submit",async(e)=>{
     e.preventDefault();if(state.busy)return;state.busy=true;
-    const email=$("auth-email").value.trim(),password=$("auth-password").value;
+    const identifier=$("auth-email").value.trim(),password=$("auth-password").value;
     const submit=e.currentTarget.querySelector('[type="submit"]');submit.disabled=true;
     try{
+      const account=usernameToAuthEmail(identifier);
       if(isRegister){
-        const credential=await createUserWithEmailAndPassword(auth,email,password);
+        const credential=await createUserWithEmailAndPassword(auth,account.email,password);
         const uid=credential.user.uid;
-        await setDoc(doc(db,"users",uid),{email:credential.user.email,status:"pending",createdAt:serverTimestamp()});
-        await setDoc(doc(db,"adminInbox",uid),{userId:uid,email:credential.user.email,status:"unread",createdAt:serverTimestamp()});
+        await setDoc(doc(db,"users",uid),{username:account.username,status:"pending",createdAt:serverTimestamp()});
+        await setDoc(doc(db,"adminInbox",uid),{userId:uid,username:account.username,status:"unread",createdAt:serverTimestamp()});
         toast("登録申請を送信しました。管理者の承認をお待ちください。");
-      }else{await signInWithEmailAndPassword(auth,email,password);toast("ログインしました。");}
+      }else{
+        const login=loginIdentifier(identifier);
+        await signInWithEmailAndPassword(auth,login.email,password);
+        toast("ログインしました。");
+      }
       $("account-dialog").close();
     }catch(error){$("auth-error")?.remove();const p=document.createElement("p");p.id="auth-error";p.className="auth-note";p.textContent=authError(error);$("auth-form").append(p);}
     finally{state.busy=false;if(submit.isConnected)submit.disabled=false;}
   });
 }
 function authError(error){
-  const map={"auth/email-already-in-use":"このメールアドレスは既に登録されています。","auth/invalid-email":"メールアドレスの形式を確認してください。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/invalid-credential":"メールアドレスまたはパスワードが違います。","auth/network-request-failed":"通信に失敗しました。接続を確認してください。"};
+  if(error.message==="auth/invalid-username") return "ユーザー名は半角英数字と _ の3〜20文字にしてください。先頭の @ は付けても付けなくても構いません。";
+  const map={"auth/email-already-in-use":"このユーザー名は既に登録されています。","auth/invalid-email":"ユーザー名を確認してください。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/invalid-credential":"ユーザー名またはパスワードが違います。","auth/network-request-failed":"通信に失敗しました。接続を確認してください。"};
   return map[error.code]||"処理に失敗しました。入力内容とFirebaseの設定を確認してください。";
 }
 async function showAccount(){
   if(!state.user){showAuthForm("login");$("account-dialog").showModal();return;}
   const status=state.admin?"管理者":state.profile?.status==="approved"?"利用可能":state.profile?.status==="rejected"?"承認拒否":"承認待ち";
-  $("account-content").innerHTML=`<p class="account-detail">ログイン中：<strong>${escapeHtml(state.user.email||"")}</strong><br>アカウント状態：<strong>${status}</strong></p><button id="logout-button" class="button button-light" type="button">ログアウト</button>${state.admin?'<section class="admin-inbox"><div class="inbox-title"><strong>受信ボックス</strong><span id="inbox-count" class="account-state"></span></div><div id="inbox-list">読み込み中…</div></section>':""}`;
+  $("account-content").innerHTML=`<p class="account-detail">ログイン中：<strong>${escapeHtml(state.profile?.username ? "@"+state.profile.username : state.user.email||"")}</strong><br>アカウント状態：<strong>${status}</strong></p><button id="logout-button" class="button button-light" type="button">ログアウト</button>${state.admin?'<section class="admin-inbox"><div class="inbox-title"><strong>受信ボックス</strong><span id="inbox-count" class="account-state"></span></div><div id="inbox-list">読み込み中…</div></section>':""}`;
   $("logout-button").addEventListener("click",async()=>{await signOut(auth);$("account-dialog").close();toast("ログアウトしました。");});
   if(state.admin)renderInbox();
   $("account-dialog").showModal();
@@ -87,7 +107,7 @@ function renderInbox(){
   const list=$("inbox-list");if(!list)return;
   const pending=state.inbox.filter(x=>x.status==="unread"||x.status==="pending");
   const count=$("inbox-count");if(count)count.textContent=pending.length?pending.length+"件未確認":"未確認なし";
-  list.innerHTML=pending.length?pending.map(item=>`<div class="request-row"><strong>${escapeHtml(item.email||"メールアドレス不明")}</strong><p>登録申請 · UID: ${escapeHtml(item.userId)}</p><div class="request-actions"><button class="button-primary" data-uid="${escapeHtml(item.userId)}" data-approve="true">承認</button><button class="button-danger" data-uid="${escapeHtml(item.userId)}" data-approve="false">拒否</button></div></div>`).join():"<p class='account-detail'>新しい申請はありません。</p>";
+  list.innerHTML=pending.length?pending.map(item=>`<div class="request-row"><strong>${escapeHtml(item.username ? "@"+item.username : "ユーザー名不明")}</strong><p>登録申請 · UID: ${escapeHtml(item.userId)}</p><div class="request-actions"><button class="button-primary" data-uid="${escapeHtml(item.userId)}" data-approve="true">承認</button><button class="button-danger" data-uid="${escapeHtml(item.userId)}" data-approve="false">拒否</button></div></div>`).join():"<p class='account-detail'>新しい申請はありません。</p>";
   list.querySelectorAll("button[data-uid]").forEach(button=>button.addEventListener("click",async()=>{
     button.disabled=true;
     try{const moderate=httpsCallable(functions,"moderateSignup");await moderate({uid:button.dataset.uid,approve:button.dataset.approve==="true"});toast("申請を更新しました。");}
@@ -107,7 +127,7 @@ onAuthStateChanged(auth,async(user)=>{
     const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;
     const snap=await getDoc(doc(db,"users",user.uid));
     if(snap.exists())state.profile=snap.data();
-    else if(!state.admin){await setDoc(doc(db,"users",user.uid),{email:user.email,status:"pending",createdAt:serverTimestamp()});state.profile={status:"pending"};}
+    else if(!state.admin){state.profile={status:"pending"};}
     if(state.admin&&(!state.profile||state.profile.status!=="approved"))state.profile={...(state.profile||{}),status:"approved"};
     render();watchInbox();
   }catch(error){console.error(error);state.profile={status:"pending"};render();toast("アカウント情報を確認できません。Firestoreルールを確認してください。");}
