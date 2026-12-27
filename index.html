@@ -15,7 +15,7 @@
       <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー</h1></div>
       <div class="account-area">
         <span id="account-state" class="account-state">ログイン状態を確認中…</span>
-        <button id="account-button" class="button button-light" type="button">アカウント</button>
+        <button id="account-button" class="button button-light" type="button" onclick="if(!window.__vendingFirebaseReady){const d=document.getElementById('account-dialog');document.getElementById('account-content').textContent='Firebaseのプログラムを読み込めませんでした。ページを再読み込みし、それでも直らない場合はブラウザのエラー表示を確認してください。';if(!d.open)d.showModal();}">アカウント</button>
       </div>
     </header>
 
