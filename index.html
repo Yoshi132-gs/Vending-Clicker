@@ -1,1 +1,36 @@
-
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#176b4d">
+  <meta name="description" content="自販機クリッカー">
+  <title>自販機クリッカー</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="app-header">
+      <p class="eyebrow">VENDING CLICKER</p>
+      <h1>自販機クリッカー</h1>
+      <p class="subtitle">ゲームの準備中です。</p>
+    </header>
+    <section class="status-panel" aria-label="ゲーム情報">
+      <div class="status-item"><span class="status-label">キャッシュ</span><strong id="cash-display">---</strong></div>
+      <div class="status-item"><span class="status-label">使用中のドリンク</span><strong id="drink-display">未設定</strong></div>
+    </section>
+    <section class="main-panel">
+      <div class="drink-placeholder" aria-hidden="true">🥤</div>
+      <h2>ゲーム画面</h2>
+      <p>ドリンクやゲーム機能は、仕様が決まってから追加します。</p>
+    </section>
+    <nav class="section-nav" aria-label="ゲームメニュー">
+      <button type="button" disabled>ドリンク</button>
+      <button type="button" disabled>コレクション</button>
+      <button type="button" disabled>ガチャ</button>
+    </nav>
+    <footer class="app-footer">開発中 · Vending Clicker</footer>
+  </main>
+</body>
+</html>
