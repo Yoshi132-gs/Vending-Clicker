@@ -1,3 +1,125 @@
-// アプリの起動処理を置くファイルです。
-// ゲームの数値・処理は、仕様確定後に実装します。
-console.info("Vending Clicker: skeleton loaded");
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD28O0A_jLZZdwGFYwEToHL-Qkxr7K3AY",
+  authDomain: "vending-machine-sc.firebaseapp.com",
+  projectId: "vending-machine-sc",
+  storageBucket: "vending-machine-sc.firebasestorage.app",
+  messagingSenderId: "554622570915",
+  appId: "1:554622570915:web:9673862869c4c3162aca16",
+  measurementId: "G-QMLKTE1TNV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const functions = getFunctions(app);
+const $ = (id) => document.getElementById(id);
+const state = { user:null, profile:null, admin:false, cash:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false };
+
+const drinks = {
+  emerald:{name:"エメラルドマウンテン",icon:"☕",income:1},
+  water:{name:"いろはす",icon:"💧",income:2}
+};
+
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
+function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;$("buy-water").disabled=!enabled||state.hasWater;}
+function render(){
+  const drink=drinks[state.currentDrink];
+  $("cash-display").textContent=state.cash.toLocaleString("ja-JP")+"円";
+  $("income-display").textContent="+"+drink.income+"円 / 回";
+  $("drink-name").textContent=drink.name;$("drink-art").textContent=drink.icon;
+  $("click-drink").querySelector("small").textContent="+"+drink.income+"円";
+  $("account-state").textContent=state.user?(state.admin?"管理者":state.profile?.status==="approved"?"ログイン中":state.profile?.status==="rejected"?"利用不可":"承認待ち"):"未ログイン";
+  const playable=!!state.user&&state.profile?.status==="approved";
+  setControlsEnabled(playable);
+  $("game-lock-message").textContent=!state.user?"ログインするとゲームを遊べます。":state.profile?.status==="pending"?"管理者の承認待ちです。承認されるまでゲームは利用できません。":state.profile?.status==="rejected"?"アカウントは承認されませんでした。管理者に確認してください。":playable?"":"アカウント状態を確認しています…";
+  $("buy-water").textContent=state.hasWater?"解放済み":"100円で解放";
+}
+function showAuthForm(mode="login"){
+  const isRegister=mode==="register";
+  $("account-content").innerHTML=`
+    <form id="auth-form" class="auth-form">
+      <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
+      <label>メールアドレス<input id="auth-email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
+      <div class="auth-actions">
+        <button class="button button-primary" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
+        <button id="switch-auth" class="button button-light" type="button">${isRegister?"ログインへ":"新規登録"}</button>
+      </div>
+      <p class="auth-note">パスワードは他のサービスと使い回さず、誰にも教えないでください。</p>
+    </form>`;
+  $("switch-auth").addEventListener("click",()=>showAuthForm(isRegister?"login":"register"));
+  $("auth-form").addEventListener("submit",async(e)=>{
+    e.preventDefault();if(state.busy)return;state.busy=true;
+    const email=$("auth-email").value.trim(),password=$("auth-password").value;
+    const submit=e.currentTarget.querySelector('[type="submit"]');submit.disabled=true;
+    try{
+      if(isRegister){
+        const credential=await createUserWithEmailAndPassword(auth,email,password);
+        const uid=credential.user.uid;
+        await setDoc(doc(db,"users",uid),{email:credential.user.email,status:"pending",createdAt:serverTimestamp()});
+        await setDoc(doc(db,"adminInbox",uid),{userId:uid,email:credential.user.email,status:"unread",createdAt:serverTimestamp()});
+        toast("登録申請を送信しました。管理者の承認をお待ちください。");
+      }else{await signInWithEmailAndPassword(auth,email,password);toast("ログインしました。");}
+      $("account-dialog").close();
+    }catch(error){$("auth-error")?.remove();const p=document.createElement("p");p.id="auth-error";p.className="auth-note";p.textContent=authError(error);$("auth-form").append(p);}
+    finally{state.busy=false;if(submit.isConnected)submit.disabled=false;}
+  });
+}
+function authError(error){
+  const map={"auth/email-already-in-use":"このメールアドレスは既に登録されています。","auth/invalid-email":"メールアドレスの形式を確認してください。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/invalid-credential":"メールアドレスまたはパスワードが違います。","auth/network-request-failed":"通信に失敗しました。接続を確認してください。"};
+  return map[error.code]||"処理に失敗しました。入力内容とFirebaseの設定を確認してください。";
+}
+async function showAccount(){
+  if(!state.user){showAuthForm("login");$("account-dialog").showModal();return;}
+  const status=state.admin?"管理者":state.profile?.status==="approved"?"利用可能":state.profile?.status==="rejected"?"承認拒否":"承認待ち";
+  $("account-content").innerHTML=`<p class="account-detail">ログイン中：<strong>${escapeHtml(state.user.email||"")}</strong><br>アカウント状態：<strong>${status}</strong></p><button id="logout-button" class="button button-light" type="button">ログアウト</button>${state.admin?'<section class="admin-inbox"><div class="inbox-title"><strong>受信ボックス</strong><span id="inbox-count" class="account-state"></span></div><div id="inbox-list">読み込み中…</div></section>':""}`;
+  $("logout-button").addEventListener("click",async()=>{await signOut(auth);$("account-dialog").close();toast("ログアウトしました。");});
+  if(state.admin)renderInbox();
+  $("account-dialog").showModal();
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderInbox(){
+  const list=$("inbox-list");if(!list)return;
+  const pending=state.inbox.filter(x=>x.status==="unread"||x.status==="pending");
+  const count=$("inbox-count");if(count)count.textContent=pending.length?pending.length+"件未確認":"未確認なし";
+  list.innerHTML=pending.length?pending.map(item=>`<div class="request-row"><strong>${escapeHtml(item.email||"メールアドレス不明")}</strong><p>登録申請 · UID: ${escapeHtml(item.userId)}</p><div class="request-actions"><button class="button-primary" data-uid="${escapeHtml(item.userId)}" data-approve="true">承認</button><button class="button-danger" data-uid="${escapeHtml(item.userId)}" data-approve="false">拒否</button></div></div>`).join():"<p class='account-detail'>新しい申請はありません。</p>";
+  list.querySelectorAll("button[data-uid]").forEach(button=>button.addEventListener("click",async()=>{
+    button.disabled=true;
+    try{const moderate=httpsCallable(functions,"moderateSignup");await moderate({uid:button.dataset.uid,approve:button.dataset.approve==="true"});toast("申請を更新しました。");}
+    catch(e){toast("承認処理に失敗しました。管理者権限とFunctionsの設定を確認してください。");button.disabled=false;}
+  }));
+}
+function watchInbox(){
+  if(state.stopInbox){state.stopInbox();state.stopInbox=null;}
+  if(!state.admin)return;
+  const q=query(collection(db,"adminInbox"),where("status","in",["unread","pending"]));
+  state.stopInbox=onSnapshot(q,snapshot=>{state.inbox=snapshot.docs.map(d=>d.data());renderInbox();$("account-button").classList.toggle("has-notice",state.inbox.length>0);},()=>toast("受信ボックスを読み込めません。"));
+}
+onAuthStateChanged(auth,async(user)=>{
+  state.user=user;state.profile=null;state.admin=false;state.cash=0;state.hasWater=false;state.currentDrink="emerald";watchInbox();render();
+  if(!user){$("account-button").classList.remove("has-notice");return;}
+  try{
+    const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;
+    const snap=await getDoc(doc(db,"users",user.uid));
+    if(snap.exists())state.profile=snap.data();
+    else if(!state.admin){await setDoc(doc(db,"users",user.uid),{email:user.email,status:"pending",createdAt:serverTimestamp()});state.profile={status:"pending"};}
+    if(state.admin&&(!state.profile||state.profile.status!=="approved"))state.profile={...(state.profile||{}),status:"approved"};
+    render();watchInbox();
+  }catch(error){console.error(error);state.profile={status:"pending"};render();toast("アカウント情報を確認できません。Firestoreルールを確認してください。");}
+});
+$("account-button").addEventListener("click",showAccount);
+$("click-drink").addEventListener("click",()=>{
+  if(!state.user||state.profile?.status!=="approved")return;
+  state.cash+=drinks[state.currentDrink].income;render();
+});
+$("buy-water").addEventListener("click",()=>{
+  if(!state.user||state.profile?.status!=="approved"||state.hasWater)return;
+  if(state.cash<100){$("shop-message").textContent="キャッシュが足りません。ドリンクをクリックして貯めましょう。";return;}
+  state.cash-=100;state.hasWater=true;state.currentDrink="water";$("shop-message").textContent="いろはすを解放しました！";render();
+});
+render();
