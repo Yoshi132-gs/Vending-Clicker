@@ -26,7 +26,7 @@ const drinks = {
 };
 
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
-function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;$("buy-water").disabled=!enabled||state.hasWater;}
+function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;$("use-emerald").disabled=!enabled||state.currentDrink==="emerald";$("buy-water").disabled=!enabled||(state.hasWater&&state.currentDrink==="water");}
 function render(){
   const drink=drinks[state.currentDrink];
   $("cash-display").textContent=state.cash.toLocaleString("ja-JP")+"円";
@@ -37,7 +37,7 @@ function render(){
   const playable=!!state.user&&state.profile?.status==="approved";
   setControlsEnabled(playable);
   $("game-lock-message").textContent=!state.user?"ログインするとゲームを遊べます。":state.profile?.status==="pending"?"管理者の承認待ちです。承認されるまでゲームは利用できません。":state.profile?.status==="rejected"?"アカウントは承認されませんでした。管理者に確認してください。":playable?"":"アカウント状態を確認しています…";
-  $("buy-water").textContent=state.hasWater?"解放済み":"100円で解放";
+  $("use-emerald").textContent=state.currentDrink==="emerald"?"使用中":"使用する";$("buy-water").textContent=state.hasWater?(state.currentDrink==="water"?"使用中":"使用する"):"100円で解放";
 }
 function showAuthForm(mode="login"){
   const isRegister=mode==="register";
@@ -117,8 +117,10 @@ $("click-drink").addEventListener("click",()=>{
   if(!state.user||state.profile?.status!=="approved")return;
   state.cash+=drinks[state.currentDrink].income;render();
 });
+$("use-emerald").addEventListener("click",()=>{if(!state.user||state.profile?.status!=="approved")return;state.currentDrink="emerald";$("shop-message").textContent="エメラルドマウンテンに切り替えました。";render();});
 $("buy-water").addEventListener("click",()=>{
-  if(!state.user||state.profile?.status!=="approved"||state.hasWater)return;
+  if(!state.user||state.profile?.status!=="approved")return;
+  if(state.hasWater){state.currentDrink="water";$("shop-message").textContent="いろはすに切り替えました。";render();return;}
   if(state.cash<100){$("shop-message").textContent="キャッシュが足りません。ドリンクをクリックして貯めましょう。";return;}
   state.cash-=100;state.hasWater=true;state.currentDrink="water";$("shop-message").textContent="いろはすを解放しました！";render();
 });
