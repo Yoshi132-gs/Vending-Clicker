@@ -35,10 +35,24 @@ function loginIdentifier(value){
 }
 async function ensureSignupRecords(user, usernameHint=null){
   const userRef=doc(db,"users",user.uid),inboxRef=doc(db,"adminInbox",user.uid);
-  const [profileSnap,inboxSnap]=await Promise.all([getDoc(userRef),getDoc(inboxRef)]);
-  const username=usernameHint||profileSnap.data()?.username||user.email?.split("@")[0]||"user";
-  if(!profileSnap.exists()) await setDoc(userRef,{username,status:"pending",createdAt:serverTimestamp()});
-  if(!inboxSnap.exists()) await setDoc(inboxRef,{userId:user.uid,username,status:"unread",createdAt:serverTimestamp()});
+  let signupStep="usersの読み取り";
+  try{
+    const profileSnap=await getDoc(userRef);
+    signupStep="adminInboxの読み取り";
+    const inboxSnap=await getDoc(inboxRef);
+    const username=usernameHint||profileSnap.data()?.username||user.email?.split("@")[0]||"user";
+    if(!profileSnap.exists()){
+      signupStep="usersへの保存";
+      await setDoc(userRef,{username,status:"pending",createdAt:serverTimestamp()});
+    }
+    if(!inboxSnap.exists()){
+      signupStep="adminInboxへの保存";
+      await setDoc(inboxRef,{userId:user.uid,username,status:"unread",createdAt:serverTimestamp()});
+    }
+  }catch(error){
+    error.signupStep=signupStep;
+    throw error;
+  }
 }
 
 const drinks = {
@@ -110,10 +124,12 @@ function authError(error){
     "auth/invalid-credential":"ユーザー名またはパスワードが違います。",
     "auth/network-request-failed":"通信に失敗しました。接続を確認してください。",
     "auth/api-key-not-valid":"Firebase Authenticationに設定しているAPIキーが無効です。Firebase Consoleのプロジェクト設定で、このWebアプリのapiKeyをコピーし、src/main.jsのfirebaseConfig.apiKeyと完全に一致させてください。Google CloudのAPIキー制限でIdentity Toolkit APIがブロックされていないかも確認してください。",
-    "permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。",
-    "firestore/permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。"
+    "permission-denied":"Firestoreの権限エラーです。",
+    "firestore/permission-denied":"Firestoreの権限エラーです。"
   };
-  return map[error.code]||"処理に失敗しました（"+(error.code||error.message||"原因不明")+"）。Firebaseの設定とFirestoreルールを確認してください。";
+  const detail=error.signupStep?"\n失敗した段階："+error.signupStep:"";
+  const reason=map[error.code]||"処理に失敗しました（"+(error.code||error.message||"原因不明")+"）。Firebaseの設定とFirestoreルールを確認してください。";
+  return reason+detail+"\nエラーコード："+(error.code||"不明");
 }
 async function showAccount(){
   if(!state.user){showAuthForm("login");$("account-dialog").showModal();return;}
