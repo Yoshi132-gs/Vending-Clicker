@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#176b4d">
   <meta name="description" content="自販機を育てるクリック＆放置ゲーム">
-  <title>自販機クリッカー v1.0.3</title>
+  <title>自販機クリッカー v1.0.4</title>
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.3</span></h1></div>
+      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.4</span></h1></div>
       <div class="account-area">
         <span id="account-state" class="account-state">ログイン状態を確認中…</span>
         <button id="account-button" class="button button-light" type="button" onclick="if(!window.__vendingFirebaseReady){const d=document.getElementById('account-dialog');document.getElementById('account-content').textContent='Firebaseのプログラムを読み込めませんでした。ページを再読み込みし、それでも直らない場合はブラウザのエラー表示を確認してください。';if(!d.open)d.showModal();}">アカウント</button>
@@ -55,7 +55,7 @@
       <button type="button" class="nav-button" disabled>コレクション（準備中）</button>
       <button type="button" class="nav-button" disabled>ガチャ（準備中）</button>
     </nav>
-    <footer class="app-footer">開発中 · Vending Clicker · v1.0.3</footer>
+    <footer class="app-footer">開発中 · Vending Clicker · v1.0.4</footer>
   </main>
 
   <dialog id="account-dialog" class="account-dialog">
