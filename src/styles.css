@@ -12,3 +12,5 @@
 .auth-tab{min-height:42px;border:0;border-radius:9px;background:transparent;color:#668074;font-weight:750;transition:background .15s,color .15s,box-shadow .15s}
 .auth-tab.active{background:#fff;color:#176b4d;box-shadow:0 2px 8px rgba(31,75,53,.1)}
 .auth-submit{grid-column:1/-1;min-height:44px}
+
+.app-version{display:inline-block;margin-left:5px;padding:3px 8px;border:1px solid #cfe2d4;border-radius:999px;background:#e8f4eb;color:#397457;font-size:.42em;font-weight:800;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
