@@ -69,7 +69,7 @@ function showAuthForm(mode="login"){
     </div>
     <form id="auth-form" class="auth-form">
       <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
-      <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" placeholder="@Yoshi132" required maxlength="21"></label>
+      <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" placeholder="ユーザー名を入力" required maxlength="21"></label>
       <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
       <div class="auth-actions">
         <button class="button button-primary auth-submit" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
@@ -109,6 +109,7 @@ function authError(error){
     "auth/weak-password":"パスワードは6文字以上にしてください。",
     "auth/invalid-credential":"ユーザー名またはパスワードが違います。",
     "auth/network-request-failed":"通信に失敗しました。接続を確認してください。",
+    "auth/api-key-not-valid":"Firebase Authenticationに設定しているAPIキーが無効です。Firebase Consoleのプロジェクト設定で、このWebアプリのapiKeyをコピーし、src/main.jsのfirebaseConfig.apiKeyと完全に一致させてください。Google CloudのAPIキー制限でIdentity Toolkit APIがブロックされていないかも確認してください。",
     "permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。",
     "firestore/permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。"
   };
