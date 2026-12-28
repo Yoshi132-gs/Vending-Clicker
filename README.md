@@ -28,7 +28,7 @@ Firebase Web configは `src/main.js` に設定済みです。Web configのAPIキ
 
 ```sh
 firebase login
-firebase use vending-machine-sc
+firebase use vendingmachine-sc
 ```
 
 ### 2. FirestoreルールとCloud Functionsのデプロイ
@@ -42,21 +42,25 @@ firebase deploy --only firestore:rules,functions
 
 Cloud Functionsのデプロイには、Firebaseプロジェクトで課金プラン（Blaze）が必要になる場合があります。デプロイ前にFirebaseの料金・無料枠・予算通知を確認してください。
 
-### 3. 管理者権限の設定
+### 3. 初回管理者（@yoshi132）の設定
 
-1. Firebase Authenticationで管理者アカウントを通常の新規登録として作成します。
-2. Firebase ConsoleのAuthenticationから、そのアカウントのUIDを確認します。
-3. Firebase Admin SDKを実行できる信頼できるローカル環境でサービスアカウント認証を設定します。秘密鍵ファイルはこのリポジトリの外に保存してください。
-4. 次のコマンドで管理者カスタムクレームを設定します。
+初回管理者の設定は、ブラウザから実行せず、信頼できるローカル環境でFirebase Admin SDKを使って行います。
+
+1. Firebase ConsoleのAuthenticationで、`@yoshi132` のアカウントが存在することを確認します。まだ作成していない場合は、ゲームから通常の新規登録を行います。
+2. Firebase Consoleのプロジェクトが `vendingmachine-sc` であることを確認します。
+3. サービスアカウント認証をローカル環境に設定します。秘密鍵ファイルはリポジトリの外に保存し、GitHubへアップロードしないでください。
+4. 次のコマンドを実行します（既定で `yoshi132` を対象にします）。
 
 ```sh
 cd functions
-GOOGLE_APPLICATION_CREDENTIALS="/ローカルに保存した鍵ファイルのパス" node set-admin.js "対象ユーザーのUID"
+npm install
+GOOGLE_APPLICATION_CREDENTIALS="/ローカルに保存した鍵ファイルのパス" node set-admin.js yoshi132
 ```
 
-5. 管理者アカウントで一度ログアウトし、再ログインします。
+5. スクリプトが対象ユーザーを確認し、管理者カスタムクレーム `admin: true` を設定します。同時にFirestoreのユーザー状態を `approved` にし、本人の申請レコードも処理済みにします。
+6. ゲームで一度ログアウトし、再ログインします。アカウント画面に「管理者」と表示されれば設定完了です。
 
-管理者権限は `admin: true` のカスタムクレームで判定します。クライアント画面や一般ユーザー向けのFirestore書き込みから管理者権限を付与することはできません。サービスアカウント秘密鍵はGitHubに絶対にコミットしないでください。
+このスクリプトは、別の管理者が既に存在する場合は停止します。管理者権限はサーバー側のカスタムクレームで判定し、ブラウザから自分で付与することはできません。サービスアカウント秘密鍵はGitHubに絶対にコミットしないでください。
 
 ## 現在の制限・次の開発
 
