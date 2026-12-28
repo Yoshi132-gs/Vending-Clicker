@@ -14,3 +14,18 @@
 .auth-submit{grid-column:1/-1;min-height:44px}
 
 .app-version{display:inline-block;margin-left:5px;padding:3px 8px;border:1px solid #cfe2d4;border-radius:999px;background:#e8f4eb;color:#397457;font-size:.42em;font-weight:800;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+
+/* v1.0.5: compact game layout and screen navigation */
+.app-shell{width:min(100% - 40px,1100px);min-height:100svh;padding:18px 0 24px;display:flex;flex-direction:column}
+.app-header{margin-bottom:12px}
+.header-tools{display:flex;align-items:center;gap:18px}
+.currency-display{display:flex;align-items:center;gap:9px}
+.currency-display span{padding:9px 13px;border:1px solid #d9e7dc;border-radius:12px;background:#fff;color:#245d43;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.main-panel{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:360px;padding:20px}
+.main-panel[hidden],.shop-panel[hidden]{display:none}
+.shop-panel{flex:1;margin-top:0;max-width:760px;width:100%;align-self:center}
+.drinks-nav{position:fixed;left:22px;bottom:20px;z-index:5;width:58px;height:58px;border:1px solid #c9dfcf;border-radius:18px;background:#176b4d;color:white;font-size:1.8rem;box-shadow:0 6px 18px #17352b30}
+.drinks-nav[aria-pressed="true"]{background:#fff;color:#176b4d}
+.app-footer{padding-top:12px}
+@media(min-width:700px){.main-panel{min-height:0}.drink-art{font-size:clamp(4rem,9vh,6rem)}.drink-button{margin:14px auto 4px}.lock-message{margin-top:8px}}
+@media(max-width:699px){.app-shell{width:min(100% - 24px,600px);padding-top:14px}.header-tools{gap:8px;align-items:flex-end;flex-direction:column}.currency-display{gap:5px}.currency-display span{padding:6px 8px;font-size:.82rem}.app-header{align-items:center}.main-panel{padding:20px 14px;min-height:calc(100svh - 180px)}.drinks-nav{left:14px;bottom:14px}.shop-panel{margin-bottom:72px}}
