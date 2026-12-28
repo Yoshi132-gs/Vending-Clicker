@@ -69,12 +69,12 @@ function showAuthForm(mode="login"){
     </div>
     <form id="auth-form" class="auth-form">
       <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
-      <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" placeholder="ユーザー名を入力" required maxlength="21"></label>
+      <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" value="@" placeholder="ユーザー名を入力" required maxlength="254"></label>
       <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
       <div class="auth-actions">
         <button class="button button-primary auth-submit" type="submit">${isRegister?"登録して申請":"ログイン"}</button>
       </div>
-      <p class="auth-note">ユーザー名は半角英数字と _ の3〜20文字です（例：@Yoshi132）。パスワードは6文字以上にしてください。誰にも教えないでください。</p>
+      <p class="auth-note">ユーザー名は半角英数字と _ の3〜20文字です。パスワードは6文字以上にしてください。誰にも教えないでください。</p>
     </form>`;
   $("login-tab").addEventListener("click",()=>{if(isRegister)showAuthForm("login");});
   $("register-tab").addEventListener("click",()=>{if(!isRegister)showAuthForm("register");});
