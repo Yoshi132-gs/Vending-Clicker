@@ -25,7 +25,8 @@ service cloud.firestore {
           request.resource.data.keys().hasOnly(["userId", "username", "status", "createdAt"])
           || request.resource.data.keys().hasOnly(["userId", "email", "status", "createdAt"])
         );
-      allow read, update, delete: if isAdmin();
+      allow get: if isAdmin() || (signedIn() && requestId == request.auth.uid);
+      allow list, update, delete: if isAdmin();
     }
   }
 }
