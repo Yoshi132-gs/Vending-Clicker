@@ -18,7 +18,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const functions = getFunctions(app);
 const $ = (id) => document.getElementById(id);
-const state = { user:null, profile:null, admin:false, cash:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false };
+const state = { user:null, profile:null, admin:false, cash:0, gold:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false, screen:"game" };
 // 一時設定：登録後の管理者承認を省略する。承認制に戻すときは false にする。
 const TEMP_SKIP_APPROVAL = true;
 
@@ -60,8 +60,11 @@ function toast(message){const el=$("toast");el.textContent=message;el.classList.
 function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;$("use-emerald").disabled=!enabled||state.currentDrink==="emerald";$("buy-water").disabled=!enabled||(state.hasWater&&state.currentDrink==="water");}
 function render(){
   const drink=drinks[state.currentDrink];
-  $("cash-display").textContent=state.cash.toLocaleString("ja-JP")+"円";
-  $("income-display").textContent="+"+drink.income+"円 / 回";
+  $("cash-display").textContent="$"+state.cash.toLocaleString("en-US");
+  $("gold-display").textContent="G "+state.gold.toLocaleString("en-US");
+  $("game-view").hidden=state.screen!=="game";
+  $("shop-panel").hidden=state.screen!=="drinks";
+  $("drinks-nav").setAttribute("aria-pressed",String(state.screen==="drinks"));
   $("drink-name").textContent=drink.name;$("drink-art").textContent=drink.icon;
   $("click-drink").querySelector("small").textContent="+"+drink.income+"円";
   $("account-state").textContent=state.user?(state.admin?"管理者":state.profile?.status==="approved"?"ログイン中":state.profile?.status==="rejected"?"利用不可":"承認待ち"):"未ログイン";
@@ -178,5 +181,7 @@ $("buy-water").addEventListener("click",()=>{
   if(state.cash<100){$("shop-message").textContent="キャッシュが足りません。ドリンクをクリックして貯めましょう。";return;}
   state.cash-=100;state.hasWater=true;state.currentDrink="water";$("shop-message").textContent="いろはすを解放しました！";render();
 });
+$("drinks-nav").addEventListener("click",()=>{state.screen=state.screen==="drinks"?"game":"drinks";render();});
+$("shop-back").addEventListener("click",()=>{state.screen="game";render();});
 render();
 window.__vendingFirebaseReady = true;
