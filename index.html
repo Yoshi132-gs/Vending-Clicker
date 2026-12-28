@@ -5,26 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#176b4d">
   <meta name="description" content="自販機を育てるクリック＆放置ゲーム">
-  <title>自販機クリッカー v1.0.4</title>
+  <title>自販機クリッカー v1.0.5</title>
   <link rel="stylesheet" href="./src/styles.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.4</span></h1></div>
-      <div class="account-area">
+      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.5</span></h1></div>
+      <div class="header-tools">
+        <div class="currency-display" aria-label="所持通貨">
+          <span id="cash-display">$0</span>
+          <span id="gold-display">G 0</span>
+        </div>
+        <div class="account-area">
         <span id="account-state" class="account-state">ログイン状態を確認中…</span>
         <button id="account-button" class="button button-light" type="button" onclick="if(!window.__vendingFirebaseReady){const d=document.getElementById('account-dialog');document.getElementById('account-content').textContent='Firebaseのプログラムを読み込めませんでした。ページを再読み込みし、それでも直らない場合はブラウザのエラー表示を確認してください。';if(!d.open)d.showModal();}">アカウント</button>
+        </div>
       </div>
     </header>
 
-    <section class="status-panel" aria-label="ゲーム情報">
-      <div class="status-item"><span class="status-label">キャッシュ</span><strong id="cash-display">0円</strong></div>
-      <div class="status-item"><span class="status-label">クリック収益</span><strong id="income-display">+1円 / 回</strong></div>
-    </section>
-
-    <section class="main-panel">
+    <section id="game-view" class="main-panel">
       <p class="section-kicker">NOW SERVING</p>
       <div id="drink-art" class="drink-art" aria-hidden="true">☕</div>
       <h2 id="drink-name">エメラルドマウンテン</h2>
@@ -35,8 +36,8 @@
       <p id="game-lock-message" class="lock-message">ログインするとゲームを遊べます。</p>
     </section>
 
-    <section class="shop-panel">
-      <div class="section-heading"><div><p class="section-kicker">DRINK SHOP</p><h2>ドリンク</h2></div><span class="muted">購入して収益アップ</span></div>
+    <section id="shop-panel" class="shop-panel" hidden>
+      <div class="section-heading"><div><p class="section-kicker">DRINK SHOP</p><h2>ドリンク</h2></div><button id="shop-back" class="button button-light" type="button">ゲームに戻る</button></div>
       <div class="drink-card">
         <div class="drink-card-icon">☕</div>
         <div class="drink-card-copy"><strong>エメラルドマウンテン</strong><span>クリック収益 +1円 / 回</span><small>初期ドリンク</small></div>
@@ -50,12 +51,8 @@
       <p id="shop-message" class="shop-message" aria-live="polite"></p>
     </section>
 
-    <nav class="section-nav" aria-label="ゲームメニュー">
-      <button type="button" class="nav-button active" disabled>ドリンク</button>
-      <button type="button" class="nav-button" disabled>コレクション（準備中）</button>
-      <button type="button" class="nav-button" disabled>ガチャ（準備中）</button>
-    </nav>
-    <footer class="app-footer">開発中 · Vending Clicker · v1.0.4</footer>
+    <button id="drinks-nav" class="drinks-nav" type="button" aria-label="ドリンク一覧を開く" aria-pressed="false" title="ドリンク一覧">🥤</button>
+    <footer class="app-footer">開発中 · Vending Clicker · v1.0.5</footer>
   </main>
 
   <dialog id="account-dialog" class="account-dialog">
