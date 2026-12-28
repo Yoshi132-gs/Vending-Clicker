@@ -4,13 +4,13 @@ import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD28O0A_jLZZdwGFYwEToHL-Qkxr7K3AY",
-  authDomain: "vending-machine-sc.firebaseapp.com",
-  projectId: "vending-machine-sc",
-  storageBucket: "vending-machine-sc.firebasestorage.app",
-  messagingSenderId: "554622570915",
-  appId: "1:554622570915:web:9673862869c4c3162aca16",
-  measurementId: "G-QMLKTE1TNV"
+  apiKey: "AIzaSyAWu0XLFx6WPBMypys7KyBKHv9N3c0rX4c",
+  authDomain: "vendingmachine-sc.firebaseapp.com",
+  projectId: "vendingmachine-sc",
+  storageBucket: "vendingmachine-sc.firebasestorage.app",
+  messagingSenderId: "832191305961",
+  appId: "1:832191305961:web:a7ec2d0e4b09f079bc7878",
+  measurementId: "G-1E6G81SKNZ"
 };
 
 const app = initializeApp(firebaseConfig);
@@ -22,7 +22,7 @@ const state = { user:null, profile:null, admin:false, cash:0, hasWater:false, cu
 
 // Firebase Authentication requires an email-shaped identifier. This internal
 // address is only an authentication key; users do not need a real email.
-const USER_LOGIN_DOMAIN = "vending-machine-sc.firebaseapp.com";
+const USER_LOGIN_DOMAIN = "vendingmachine-sc.firebaseapp.com";
 function usernameToAuthEmail(value){
   const username=value.trim().replace(/^@/,"").toLowerCase();
   if(!/^[a-z0-9_]{3,20}$/.test(username)) throw new Error("auth/invalid-username");
