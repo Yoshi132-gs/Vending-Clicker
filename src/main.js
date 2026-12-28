@@ -30,8 +30,15 @@ function usernameToAuthEmail(value){
 }
 function loginIdentifier(value){
   const input=value.trim();
-  if(/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(input)) return {username:null,email:input};
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input)) return {username:null,email:input};
   return usernameToAuthEmail(input);
+}
+async function ensureSignupRecords(user, usernameHint=null){
+  const userRef=doc(db,"users",user.uid),inboxRef=doc(db,"adminInbox",user.uid);
+  const [profileSnap,inboxSnap]=await Promise.all([getDoc(userRef),getDoc(inboxRef)]);
+  const username=usernameHint||profileSnap.data()?.username||user.email?.split("@")[0]||"user";
+  if(!profileSnap.exists()) await setDoc(userRef,{username,status:"pending",createdAt:serverTimestamp()});
+  if(!inboxSnap.exists()) await setDoc(inboxRef,{userId:user.uid,username,status:"unread",createdAt:serverTimestamp()});
 }
 
 const drinks = {
@@ -79,13 +86,14 @@ function showAuthForm(mode="login"){
       if(isRegister){
         const account=usernameToAuthEmail(identifier);
         const credential=await createUserWithEmailAndPassword(auth,account.email,password);
-        const uid=credential.user.uid;
-        await setDoc(doc(db,"users",uid),{username:account.username,status:"pending",createdAt:serverTimestamp()});
-        await setDoc(doc(db,"adminInbox",uid),{userId:uid,username:account.username,status:"unread",createdAt:serverTimestamp()});
+        await ensureSignupRecords(credential.user,account.username);
         toast("登録申請を送信しました。管理者の承認をお待ちください。");
       }else{
         const login=loginIdentifier(identifier);
-        await signInWithEmailAndPassword(auth,login.email,password);
+        const credential=await signInWithEmailAndPassword(auth,login.email,password);
+        if(credential.user.email?.endsWith("@"+USER_LOGIN_DOMAIN)){
+          await ensureSignupRecords(credential.user,login.username);
+        }
         toast("ログインしました。");
       }
       $("account-dialog").close();
@@ -95,8 +103,16 @@ function showAuthForm(mode="login"){
 }
 function authError(error){
   if(error.message==="auth/invalid-username") return "ユーザー名は半角英数字と _ の3〜20文字にしてください。先頭の @ は付けても付けなくても構いません。";
-  const map={"auth/email-already-in-use":"このユーザー名は既に登録されています。","auth/invalid-email":"ユーザー名を確認してください。","auth/weak-password":"パスワードは6文字以上にしてください。","auth/invalid-credential":"ユーザー名またはパスワードが違います。","auth/network-request-failed":"通信に失敗しました。接続を確認してください。"};
-  return map[error.code]||"処理に失敗しました。入力内容とFirebaseの設定を確認してください。";
+  const map={
+    "auth/email-already-in-use":"このユーザー名の認証アカウントは既に存在します。以前の登録で申請保存だけ失敗した可能性があります。同じユーザー名とパスワードでログインしてください。",
+    "auth/invalid-email":"ユーザー名を確認してください。",
+    "auth/weak-password":"パスワードは6文字以上にしてください。",
+    "auth/invalid-credential":"ユーザー名またはパスワードが違います。",
+    "auth/network-request-failed":"通信に失敗しました。接続を確認してください。",
+    "permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。",
+    "firestore/permission-denied":"Firestoreへの保存が拒否されました。Firebase ConsoleのFirestoreルールに、リポジトリのfirestore.rulesを公開してください。"
+  };
+  return map[error.code]||"処理に失敗しました（"+(error.code||error.message||"原因不明")+"）。Firebaseの設定とFirestoreルールを確認してください。";
 }
 async function showAccount(){
   if(!state.user){showAuthForm("login");$("account-dialog").showModal();return;}
