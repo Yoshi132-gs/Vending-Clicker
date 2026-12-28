@@ -19,6 +19,8 @@ const db = getFirestore(app);
 const functions = getFunctions(app);
 const $ = (id) => document.getElementById(id);
 const state = { user:null, profile:null, admin:false, cash:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false };
+// 一時設定：登録後の管理者承認を省略する。承認制に戻すときは false にする。
+const TEMP_SKIP_APPROVAL = true;
 
 // Firebase Authentication requires an email-shaped identifier. This internal
 // address is only an authentication key; users do not need a real email.
@@ -34,20 +36,14 @@ function loginIdentifier(value){
   return usernameToAuthEmail(input);
 }
 async function ensureSignupRecords(user, usernameHint=null){
-  const userRef=doc(db,"users",user.uid),inboxRef=doc(db,"adminInbox",user.uid);
+  const userRef=doc(db,"users",user.uid);
   let signupStep="usersの読み取り";
   try{
     const profileSnap=await getDoc(userRef);
-    signupStep="adminInboxの読み取り";
-    const inboxSnap=await getDoc(inboxRef);
     const username=usernameHint||profileSnap.data()?.username||user.email?.split("@")[0]||"user";
     if(!profileSnap.exists()){
       signupStep="usersへの保存";
-      await setDoc(userRef,{username,status:"pending",createdAt:serverTimestamp()});
-    }
-    if(!inboxSnap.exists()){
-      signupStep="adminInboxへの保存";
-      await setDoc(inboxRef,{userId:user.uid,username,status:"unread",createdAt:serverTimestamp()});
+      await setDoc(userRef,{username,status:TEMP_SKIP_APPROVAL?"approved":"pending",createdAt:serverTimestamp()});
     }
   }catch(error){
     error.signupStep=signupStep;
@@ -82,7 +78,7 @@ function showAuthForm(mode="login"){
       <button id="register-tab" class="auth-tab ${isRegister?"active":""}" type="button" role="tab" aria-selected="${isRegister}">新規登録</button>
     </div>
     <form id="auth-form" class="auth-form">
-      <p class="account-detail">${isRegister?"アカウントを作成すると、管理者に承認申請が送信されます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
+      <p class="account-detail">${isRegister?"アカウントを作成すると、すぐにゲームを利用できます。":"ログインすると、承認済みのアカウントでゲームを遊べます。"}</p>
       <label>ユーザー名<input id="auth-email" type="text" autocomplete="username" value="@" placeholder="ユーザー名を入力" required maxlength="254"></label>
       <label>パスワード<input id="auth-password" type="password" autocomplete="${isRegister?"new-password":"current-password"}" minlength="6" required></label>
       <div class="auth-actions">
@@ -101,7 +97,7 @@ function showAuthForm(mode="login"){
         const account=usernameToAuthEmail(identifier);
         const credential=await createUserWithEmailAndPassword(auth,account.email,password);
         await ensureSignupRecords(credential.user,account.username);
-        toast("登録申請を送信しました。管理者の承認をお待ちください。");
+        toast(TEMP_SKIP_APPROVAL?"登録しました。すぐにゲームを利用できます。":"登録申請を送信しました。管理者の承認をお待ちください。");
       }else{
         const login=loginIdentifier(identifier);
         const credential=await signInWithEmailAndPassword(auth,login.email,password);
@@ -164,7 +160,8 @@ onAuthStateChanged(auth,async(user)=>{
     const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;
     const snap=await getDoc(doc(db,"users",user.uid));
     if(snap.exists())state.profile=snap.data();
-    else if(!state.admin){state.profile={status:"pending"};}
+    else if(!state.admin){state.profile={status:TEMP_SKIP_APPROVAL?"approved":"pending"};}
+    if(TEMP_SKIP_APPROVAL&&state.profile?.status==="pending")state.profile={...state.profile,status:"approved"};
     if(state.admin&&(!state.profile||state.profile.status!=="approved"))state.profile={...(state.profile||{}),status:"approved"};
     render();watchInbox();
   }catch(error){console.error(error);state.profile={status:"pending"};render();toast("アカウント情報を確認できません。Firestoreルールを確認してください。");}
