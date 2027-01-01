@@ -85,10 +85,12 @@ const collectionRarities = [
 function renderCollection(){
   const list=$("collection-list");
   if(!list)return;
-  list.innerHTML=Object.entries(drinks).map(([id,drink],index)=>{
+  const keyword=($("collection-search")?.value||"").trim().toLocaleLowerCase("ja");
+  const entries=Object.entries(drinks).filter(([,drink])=>drink.name.toLocaleLowerCase("ja").includes(keyword));
+  list.innerHTML=entries.map(([id,drink],index)=>{
     const rarity=collectionRarities[index];
     const rarityClass=rarity.toLowerCase();
-    return `<article class="collection-card">
+    return `<button class="collection-card" type="button" data-collection-id="${id}" aria-label="${drink.name}の詳細を表示">
       <div class="collection-card-top">
         <span class="collection-card-icon" aria-hidden="true">${drink.icon}</span>
         <span class="rarity-label rarity-${rarityClass}">${rarity}</span>
@@ -98,8 +100,16 @@ function renderCollection(){
       <span class="collection-card-detail">設計図：-- 枚</span>
       <span class="collection-card-detail">ステージ：-- / 5</span>
       <span class="collection-card-ability">特殊能力：未設定</span>
-    </article>`;
+    </button>`;
   }).join("");
+  $("collection-search-empty").hidden=entries.length!==0;
+}
+function showCollectionDetail(id){
+  const drink=drinks[id];if(!drink)return;
+  const index=Object.keys(drinks).indexOf(id),rarity=collectionRarities[index];
+  $("collection-detail-title").textContent=drink.name;
+  $("collection-detail-content").innerHTML=`<div class="collection-detail-summary"><span class="collection-card-icon" aria-hidden="true">${drink.icon}</span><span class="rarity-label rarity-${rarity.toLowerCase()}">${rarity}</span></div><p class="account-detail">コレクションの詳細情報</p><div class="collection-detail-fields"><p><span>解放状態</span><strong>未解放</strong></p><p><span>設計図</span><strong>-- 枚</strong></p><p><span>ステージ</span><strong>-- / 5</strong></p><p><span>特殊能力</span><strong>未設定</strong></p></div>`;
+  $("collection-detail-dialog").showModal();
 }
 
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
@@ -127,9 +137,11 @@ function render(){
   $("game-view").hidden=state.screen!=="game";
   $("shop-panel").hidden=state.screen!=="drinks";
   $("collection-panel").hidden=state.screen!=="collection";
+  $("workshop-panel").hidden=state.screen!=="workshop";
   $("home-nav")?.setAttribute("aria-pressed",String(state.screen==="game"));
   $("drinks-nav")?.setAttribute("aria-pressed",String(state.screen==="drinks"));
   $("collection-nav")?.setAttribute("aria-pressed",String(state.screen==="collection"));
+  $("workshop-nav")?.setAttribute("aria-pressed",String(state.screen==="workshop"));
   $("drink-name").textContent=drink.name;$("drink-art").textContent=drink.icon;
   $("click-drink").querySelector("small").textContent="+"+drink.income+"円";
   $("account-state").textContent=state.user?(state.admin?"管理者":state.profile?.status==="approved"?"ログイン中":state.profile?.status==="rejected"?"利用不可":"承認待ち"):"未ログイン";
@@ -266,8 +278,13 @@ $("drink-list").addEventListener("click",(event)=>{
 const homeNav=$("home-nav");
 const drinksNav=$("drinks-nav");
 const collectionNav=$("collection-nav");
+const workshopNav=$("workshop-nav");
 homeNav?.addEventListener("click",()=>{state.screen="game";render();});
 drinksNav?.addEventListener("click",()=>{state.screen="drinks";render();});
 collectionNav?.addEventListener("click",()=>{state.screen="collection";render();});
+workshopNav?.addEventListener("click",()=>{state.screen="workshop";render();});
+$("collection-search")?.addEventListener("input",renderCollection);
+$("collection-list")?.addEventListener("click",(event)=>{const card=event.target.closest("button[data-collection-id]");if(card)showCollectionDetail(card.dataset.collectionId);});
+$("gacha-button")?.addEventListener("click",()=>toast("ガチャ機能は今後実装予定です。"));
 render();
 window.__vendingFirebaseReady = true;
