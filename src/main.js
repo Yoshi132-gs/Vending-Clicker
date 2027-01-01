@@ -87,8 +87,8 @@ function renderCollection(){
   if(!list)return;
   const keyword=($("collection-search")?.value||"").trim().toLocaleLowerCase("ja");
   const entries=Object.entries(drinks).filter(([,drink])=>drink.name.toLocaleLowerCase("ja").includes(keyword));
-  list.innerHTML=entries.map(([id,drink],index)=>{
-    const rarity=collectionRarities[index];
+  list.innerHTML=entries.map(([id,drink])=>{
+    const rarity=collectionRarities[Object.keys(drinks).indexOf(id)];
     const rarityClass=rarity.toLowerCase();
     return `<button class="collection-card" type="button" data-collection-id="${id}" aria-label="${drink.name}の詳細を表示">
       <div class="collection-card-top">
