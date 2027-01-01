@@ -97,6 +97,7 @@ function renderCollection(){
       <span class="collection-card-status">未解放</span>
       <span class="collection-card-detail">設計図：-- 枚</span>
       <span class="collection-card-detail">ステージ：-- / 5</span>
+      <span class="collection-card-ability">特殊能力：未設定</span>
     </article>`;
   }).join("");
 }
