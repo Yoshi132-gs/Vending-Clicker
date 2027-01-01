@@ -29,3 +29,27 @@
 .app-footer{padding-top:12px}
 @media(min-width:700px){.main-panel{min-height:0}.drink-art{font-size:clamp(4rem,9vh,6rem)}.drink-button{margin:14px auto 4px}.lock-message{margin-top:8px}}
 @media(max-width:699px){.app-shell{width:min(100% - 24px,600px);padding-top:14px}.header-tools{gap:8px;align-items:flex-end;flex-direction:column}.currency-display{gap:5px}.currency-display span{padding:6px 8px;font-size:.82rem}.app-header{align-items:center}.main-panel{padding:20px 14px;min-height:calc(100svh - 180px)}.drinks-nav{left:14px;bottom:14px}.shop-panel{margin-bottom:72px}}
+
+
+/* v1.0.7: collection screen framework (display only) */
+.collection-panel{flex:1;margin-top:0;max-width:900px;width:100%;align-self:center;border:1px solid #d9e7dc;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(31,75,53,.06);padding:20px}
+.collection-panel[hidden]{display:none}
+.collection-intro{margin:0 0 16px;color:#71877b;font-size:.88rem;line-height:1.6}
+.collection-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.collection-card{display:flex;min-width:0;flex-direction:column;gap:7px;padding:13px;border:1px solid #e1ebe3;border-radius:14px;background:#fff}
+.collection-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.collection-card-icon{font-size:1.8rem;filter:grayscale(.45);opacity:.8}
+.collection-card-name{font-size:.88rem;line-height:1.4;min-height:2.5em}
+.collection-card-status{align-self:flex-start;padding:3px 8px;border-radius:999px;background:#edf1ee;color:#718078;font-size:.72rem;font-weight:750}
+.collection-card-detail{color:#829187;font-size:.73rem}
+.rarity-label{padding:3px 7px;border-radius:7px;font-size:.68rem;font-weight:800;white-space:nowrap}
+.rarity-コモン{background:#eceeef;color:#626b70}
+.rarity-アンコモン{background:#e3f3e8;color:#277447}
+.rarity-レア{background:#e5efff;color:#285da8}
+.rarity-エピック{background:#f0e8ff;color:#7445a8}
+.rarity-レジェンド{background:#fff2cc;color:#936500}
+.special-collection-placeholder{margin-top:16px;padding:15px;border:1px dashed #cbdacf;border-radius:13px;background:#f8fbf8}
+.special-collection-placeholder p{margin:6px 0 0;color:#71877b;font-size:.82rem}
+.collection-nav{position:fixed;left:92px;bottom:20px;z-index:5;width:58px;height:58px;border:1px solid #c9dfcf;border-radius:18px;background:#fff;color:#176b4d;font-size:1.65rem;box-shadow:0 6px 18px #17352b30}
+.collection-nav[aria-pressed="true"]{background:#176b4d;color:#fff}
+@media(max-width:699px){.collection-list{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-panel{margin-bottom:72px}.collection-nav{left:82px;bottom:14px;width:52px;height:52px}.collection-card{padding:10px}}
