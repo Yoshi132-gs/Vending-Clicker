@@ -74,6 +74,33 @@ const drinks = {
   drinkable_tiramisu:{name:"飲めるティラミス（DyDo）",icon:"🍮",income:null,price:null}
 };
 
+// コレクション画面の表示用枠組み。設計図・解放・強化などの処理は未実装。
+const collectionRarities = [
+  ...Array(6).fill("コモン"),
+  ...Array(5).fill("アンコモン"),
+  ...Array(4).fill("レア"),
+  ...Array(3).fill("エピック"),
+  ...Array(2).fill("レジェンド")
+];
+function renderCollection(){
+  const list=$("collection-list");
+  if(!list)return;
+  list.innerHTML=Object.entries(drinks).map(([id,drink],index)=>{
+    const rarity=collectionRarities[index];
+    const rarityClass=rarity.toLowerCase();
+    return `<article class="collection-card">
+      <div class="collection-card-top">
+        <span class="collection-card-icon" aria-hidden="true">${drink.icon}</span>
+        <span class="rarity-label rarity-${rarityClass}">${rarity}</span>
+      </div>
+      <strong class="collection-card-name">${drink.name}</strong>
+      <span class="collection-card-status">未解放</span>
+      <span class="collection-card-detail">設計図：-- 枚</span>
+      <span class="collection-card-detail">ステージ：-- / 5</span>
+    </article>`;
+  }).join("");
+}
+
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
 function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;}
 function renderDrinkShop(){
@@ -98,7 +125,9 @@ function render(){
   $("gold-display").textContent="G "+state.gold.toLocaleString("en-US");
   $("game-view").hidden=state.screen!=="game";
   $("shop-panel").hidden=state.screen!=="drinks";
+  $("collection-panel").hidden=state.screen!=="collection";
   $("drinks-nav").setAttribute("aria-pressed",String(state.screen==="drinks"));
+  $("collection-nav").setAttribute("aria-pressed",String(state.screen==="collection"));
   $("drink-name").textContent=drink.name;$("drink-art").textContent=drink.icon;
   $("click-drink").querySelector("small").textContent="+"+drink.income+"円";
   $("account-state").textContent=state.user?(state.admin?"管理者":state.profile?.status==="approved"?"ログイン中":state.profile?.status==="rejected"?"利用不可":"承認待ち"):"未ログイン";
@@ -106,6 +135,7 @@ function render(){
   setControlsEnabled(playable);
   $("game-lock-message").textContent=!state.user?"ログインするとゲームを遊べます。":state.profile?.status==="pending"?"管理者の承認待ちです。承認されるまでゲームは利用できません。":state.profile?.status==="rejected"?"アカウントは承認されませんでした。管理者に確認してください。":playable?"":"アカウント状態を確認しています…";
   renderDrinkShop();
+  renderCollection();
 }
 function showAuthForm(mode="login"){
   const isRegister=mode==="register";
@@ -232,6 +262,8 @@ $("drink-list").addEventListener("click",(event)=>{
   render();
 });
 $("drinks-nav").addEventListener("click",()=>{state.screen=state.screen==="drinks"?"game":"drinks";render();});
+$("collection-nav").addEventListener("click",()=>{state.screen=state.screen==="collection"?"game":"collection";render();});
+$("collection-back").addEventListener("click",()=>{state.screen="game";render();});
 $("shop-back").addEventListener("click",()=>{state.screen="game";render();});
 render();
 window.__vendingFirebaseReady = true;
