@@ -18,7 +18,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const functions = getFunctions(app);
 const $ = (id) => document.getElementById(id);
-const state = { user:null, profile:null, admin:false, cash:0, gold:0, hasWater:false, currentDrink:"emerald", inbox:[], stopInbox:null, busy:false, screen:"game" };
+const state = { user:null, profile:null, admin:false, cash:0, gold:0, ownedDrinks:["emerald"], currentDrink:"emerald", inbox:[], stopInbox:null, busy:false, screen:"game" };
 // 一時設定：登録後の管理者承認を省略する。承認制に戻すときは false にする。
 const TEMP_SKIP_APPROVAL = true;
 
@@ -52,12 +52,46 @@ async function ensureSignupRecords(user, usernameHint=null){
 }
 
 const drinks = {
-  emerald:{name:"エメラルドマウンテン",icon:"☕",income:1},
-  water:{name:"いろはす",icon:"💧",income:2}
+  emerald:{name:"エメラルドマウンテン",icon:"☕",income:1,price:0},
+  water:{name:"いろはす",icon:"💧",income:2,price:100},
+  aquarius:{name:"アクエリアス",icon:"💧",income:null,price:null},
+  ooi_ocha:{name:"おーいお茶",icon:"🍵",income:null,price:null},
+  mitsuyacider:{name:"三ツ矢サイダー",icon:"🥤",income:null,price:null},
+  fruit_au_lait:{name:"フルーツオレ",icon:"🥛",income:null,price:null},
+  oronamin_c:{name:"オロナミンC",icon:"🧃",income:null,price:null},
+  cocoa:{name:"ココア",icon:"☕",income:null,price:null},
+  kochacaden:{name:"紅茶花伝",icon:"🫖",income:null,price:null},
+  golden_drip:{name:"ゴールデンドリップ",icon:"☕",income:null,price:null},
+  cc_lemon:{name:"CCレモン",icon:"🍋",income:null,price:null},
+  calpis_water:{name:"カルピスウォーター",icon:"🥛",income:null,price:null},
+  jelly_grape:{name:"ゼリースパークリンググレープ",icon:"🍇",income:null,price:null},
+  cafe_au_lait:{name:"カフェオレ",icon:"☕",income:null,price:null},
+  gogo_milk_tea:{name:"午後の紅茶（ミルクティー）",icon:"🫖",income:null,price:null},
+  cola:{name:"コーラ",icon:"🥤",income:null,price:null},
+  fanta_orange:{name:"ファンタ オレンジ",icon:"🍊",income:null,price:null},
+  monster:{name:"モンスター",icon:"⚡",income:null,price:null},
+  corn_soup:{name:"コーンスープ",icon:"🌽",income:null,price:null},
+  drinkable_tiramisu:{name:"飲めるティラミス（DyDo）",icon:"🍮",income:null,price:null}
 };
 
 function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
-function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;$("use-emerald").disabled=!enabled||state.currentDrink==="emerald";$("buy-water").disabled=!enabled||(state.hasWater&&state.currentDrink==="water");}
+function setControlsEnabled(enabled){$("click-drink").disabled=!enabled;}
+function renderDrinkShop(){
+  const list=$("drink-list");
+  list.innerHTML=Object.entries(drinks).map(([id,drink])=>{
+    const owned=state.ownedDrinks.includes(id);
+    const active=state.currentDrink===id;
+    const detail=drink.income===null?"クリック収益：未設定":`クリック収益 +${drink.income}円 / 回`;
+    const price=drink.price===null?"価格未設定":drink.price===0?"初期ドリンク":`解放価格：${drink.price.toLocaleString("ja-JP")}円`;
+    const label=active?"使用中":owned?"使用する":drink.price===null?"価格未設定":`${drink.price.toLocaleString("ja-JP")}円で解放`;
+    const disabled=!state.user||state.profile?.status!=="approved"||(!owned&&drink.price===null)||active;
+    return `<div class="drink-card">
+      <div class="drink-card-icon">${drink.icon}</div>
+      <div class="drink-card-copy"><strong>${drink.name}</strong><span>${detail}</span><small>${price}</small></div>
+      <button class="button ${owned?"button-light":"button-primary"}" type="button" data-drink-id="${id}" ${disabled?"disabled":""}>${label}</button>
+    </div>`;
+  }).join("");
+}
 function render(){
   const drink=drinks[state.currentDrink];
   $("cash-display").textContent="$"+state.cash.toLocaleString("en-US");
@@ -71,7 +105,7 @@ function render(){
   const playable=!!state.user&&state.profile?.status==="approved";
   setControlsEnabled(playable);
   $("game-lock-message").textContent=!state.user?"ログインするとゲームを遊べます。":state.profile?.status==="pending"?"管理者の承認待ちです。承認されるまでゲームは利用できません。":state.profile?.status==="rejected"?"アカウントは承認されませんでした。管理者に確認してください。":playable?"":"アカウント状態を確認しています…";
-  $("use-emerald").textContent=state.currentDrink==="emerald"?"使用中":"使用する";$("buy-water").textContent=state.hasWater?(state.currentDrink==="water"?"使用中":"使用する"):"100円で解放";
+  renderDrinkShop();
 }
 function showAuthForm(mode="login"){
   const isRegister=mode==="register";
@@ -157,7 +191,7 @@ function watchInbox(){
   state.stopInbox=onSnapshot(q,snapshot=>{state.inbox=snapshot.docs.map(d=>d.data());renderInbox();$("account-button").classList.toggle("has-notice",state.inbox.length>0);},()=>toast("受信ボックスを読み込めません。"));
 }
 onAuthStateChanged(auth,async(user)=>{
-  state.user=user;state.profile=null;state.admin=false;state.cash=0;state.hasWater=false;state.currentDrink="emerald";watchInbox();render();
+  state.user=user;state.profile=null;state.admin=false;state.cash=0;state.ownedDrinks=["emerald"];state.currentDrink="emerald";watchInbox();render();
   if(!user){$("account-button").classList.remove("has-notice");return;}
   try{
     const token=await user.getIdTokenResult(true);state.admin=token.claims.admin===true;
@@ -174,12 +208,28 @@ $("click-drink").addEventListener("click",()=>{
   if(!state.user||state.profile?.status!=="approved")return;
   state.cash+=drinks[state.currentDrink].income;render();
 });
-$("use-emerald").addEventListener("click",()=>{if(!state.user||state.profile?.status!=="approved")return;state.currentDrink="emerald";$("shop-message").textContent="エメラルドマウンテンに切り替えました。";render();});
-$("buy-water").addEventListener("click",()=>{
-  if(!state.user||state.profile?.status!=="approved")return;
-  if(state.hasWater){state.currentDrink="water";$("shop-message").textContent="いろはすに切り替えました。";render();return;}
-  if(state.cash<100){$("shop-message").textContent="キャッシュが足りません。ドリンクをクリックして貯めましょう。";return;}
-  state.cash-=100;state.hasWater=true;state.currentDrink="water";$("shop-message").textContent="いろはすを解放しました！";render();
+$("drink-list").addEventListener("click",(event)=>{
+  const button=event.target.closest("button[data-drink-id]");
+  if(!button||!state.user||state.profile?.status!=="approved")return;
+  const id=button.dataset.drinkId;
+  const drink=drinks[id];
+  if(!drink)return;
+  if(state.ownedDrinks.includes(id)){
+    state.currentDrink=id;
+    $("shop-message").textContent=drink.name+"に切り替えました。";
+    render();
+    return;
+  }
+  if(drink.price===null)return;
+  if(state.cash<drink.price){
+    $("shop-message").textContent="キャッシュが足りません。ドリンクをクリックして貯めましょう。";
+    return;
+  }
+  state.cash-=drink.price;
+  state.ownedDrinks.push(id);
+  state.currentDrink=id;
+  $("shop-message").textContent=drink.name+"を解放しました！";
+  render();
 });
 $("drinks-nav").addEventListener("click",()=>{state.screen=state.screen==="drinks"?"game":"drinks";render();});
 $("shop-back").addEventListener("click",()=>{state.screen="game";render();});
