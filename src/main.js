@@ -127,6 +127,7 @@ function render(){
   $("game-view").hidden=state.screen!=="game";
   $("shop-panel").hidden=state.screen!=="drinks";
   $("collection-panel").hidden=state.screen!=="collection";
+  $("home-nav").setAttribute("aria-pressed",String(state.screen==="game"));
   $("drinks-nav").setAttribute("aria-pressed",String(state.screen==="drinks"));
   $("collection-nav").setAttribute("aria-pressed",String(state.screen==="collection"));
   $("drink-name").textContent=drink.name;$("drink-art").textContent=drink.icon;
@@ -262,9 +263,8 @@ $("drink-list").addEventListener("click",(event)=>{
   $("shop-message").textContent=drink.name+"を解放しました！";
   render();
 });
-$("drinks-nav").addEventListener("click",()=>{state.screen=state.screen==="drinks"?"game":"drinks";render();});
-$("collection-nav").addEventListener("click",()=>{state.screen=state.screen==="collection"?"game":"collection";render();});
-$("collection-back").addEventListener("click",()=>{state.screen="game";render();});
-$("shop-back").addEventListener("click",()=>{state.screen="game";render();});
+$("home-nav").addEventListener("click",()=>{state.screen="game";render();});
+$("drinks-nav").addEventListener("click",()=>{state.screen="drinks";render();});
+$("collection-nav").addEventListener("click",()=>{state.screen="collection";render();});
 render();
 window.__vendingFirebaseReady = true;
