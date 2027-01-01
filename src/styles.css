@@ -58,3 +58,13 @@
 /* v1.0.8: collection card information placeholders */
 .collection-card-ability{margin-top:3px;padding:8px;border-radius:9px;background:#f5f8f5;color:#71877b;font-size:.72rem;line-height:1.45}
 @media(max-width:420px){.collection-card-name{font-size:.82rem}.collection-card-detail{font-size:.69rem}.rarity-label{font-size:.62rem;padding:3px 5px}}
+
+
+/* v1.0.9: unified three-tab bottom navigation */
+.bottom-nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(100%,760px);padding:9px 14px calc(9px + env(safe-area-inset-bottom));border:1px solid #d9e7dc;border-bottom:0;border-radius:18px 18px 0 0;background:rgba(255,255,255,.97);box-shadow:0 -5px 22px rgba(23,53,43,.1);backdrop-filter:blur(12px)}
+.bottom-nav .nav-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:1px solid #d9e7dc;border-radius:12px;background:#fff;color:#557365;font-size:.76rem;font-weight:750;transition:background .15s,color .15s,border-color .15s}
+.bottom-nav .nav-button span:first-child{font-size:1.2rem;line-height:1.2}
+.bottom-nav .nav-button[aria-pressed="true"]{background:#176b4d;color:#fff;border-color:#176b4d}
+.app-shell{padding-bottom:100px}
+.drinks-nav,.collection-nav{position:static;left:auto;bottom:auto;width:auto;height:auto;box-shadow:none}
+@media(max-width:699px){.bottom-nav{width:100%;gap:6px;padding-left:12px;padding-right:12px}.bottom-nav .nav-button{min-height:50px}.app-shell{padding-bottom:92px}.shop-panel,.collection-panel{margin-bottom:0}}
