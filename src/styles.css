@@ -53,3 +53,8 @@
 .collection-nav{position:fixed;left:92px;bottom:20px;z-index:5;width:58px;height:58px;border:1px solid #c9dfcf;border-radius:18px;background:#fff;color:#176b4d;font-size:1.65rem;box-shadow:0 6px 18px #17352b30}
 .collection-nav[aria-pressed="true"]{background:#176b4d;color:#fff}
 @media(max-width:699px){.collection-list{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-panel{margin-bottom:72px}.collection-nav{left:82px;bottom:14px;width:52px;height:52px}.collection-card{padding:10px}}
+
+
+/* v1.0.8: collection card information placeholders */
+.collection-card-ability{margin-top:3px;padding:8px;border-radius:9px;background:#f5f8f5;color:#71877b;font-size:.72rem;line-height:1.45}
+@media(max-width:420px){.collection-card-name{font-size:.82rem}.collection-card-detail{font-size:.69rem}.rarity-label{font-size:.62rem;padding:3px 5px}}
