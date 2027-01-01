@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#176b4d">
   <meta name="description" content="自販機を育てるクリック＆放置ゲーム">
-  <title>自販機クリッカー v1.0.10</title>
-  <link rel="stylesheet" href="./src/styles.css?v=1.0.10">
-  <script type="module" src="./src/main.js?v=1.0.10"></script>
+  <title>自販機クリッカー v1.0.11</title>
+  <link rel="stylesheet" href="./src/styles.css?v=1.0.11">
+  <script type="module" src="./src/main.js?v=1.0.11"></script>
 </head>
 <body>
   <main class="app-shell">
     <header class="app-header">
-      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.10</span></h1></div>
+      <div><p class="eyebrow">VENDING CLICKER</p><h1>自販機クリッカー <span class="app-version">v1.0.11</span></h1></div>
       <div class="header-tools">
         <div class="currency-display" aria-label="所持通貨">
           <span id="cash-display">$0</span>
@@ -48,6 +48,9 @@
         
       </div>
       <p class="collection-intro">ドリンクコレクションの一覧です。設計図・解放・ステージアップなどの機能は今後実装予定です。</p>
+      <label class="collection-search-label" for="collection-search">コレクションを検索</label>
+      <input id="collection-search" class="collection-search" type="search" placeholder="名前で検索…" autocomplete="off">
+      <p id="collection-search-empty" class="collection-search-empty" hidden>該当するコレクションはありません。</p>
       <div id="collection-list" class="collection-list"></div>
       <section class="special-collection-placeholder">
         <strong>特別なコレクション</strong>
@@ -55,15 +58,25 @@
       </section>
     </section>
 
-    <footer class="app-footer">開発中 · Vending Clicker · v1.0.10</footer>
+    <section id="workshop-panel" class="workshop-panel" hidden>
+      <div class="section-heading"><div><p class="section-kicker">WORKSHOP</p><h2>ワークショップ</h2></div></div>
+      <button id="gacha-button" class="gacha-button" type="button">🎁 ガチャ</button>
+    </section>
+
+    <footer class="app-footer">開発中 · Vending Clicker · v1.0.11</footer>
   </main>
 
     <nav class="bottom-nav" aria-label="メインメニュー">
       <button id="home-nav" class="nav-button" type="button" aria-label="ホーム" aria-pressed="false"><span aria-hidden="true">🏠</span><span>ホーム</span></button>
       <button id="drinks-nav" class="nav-button" type="button" aria-label="ドリンク選択" aria-pressed="false"><span aria-hidden="true">🥤</span><span>ドリンク</span></button>
       <button id="collection-nav" class="nav-button" type="button" aria-label="コレクション" aria-pressed="false"><span aria-hidden="true">📚</span><span>コレクション</span></button>
+      <button id="workshop-nav" class="nav-button" type="button" aria-label="ワークショップ" aria-pressed="false"><span aria-hidden="true">🛠️</span><span>ワークショップ</span></button>
     </nav>
 
+  <dialog id="collection-detail-dialog" class="account-dialog collection-detail-dialog">
+    <form method="dialog" class="dialog-top"><strong id="collection-detail-title">コレクション詳細</strong><button class="close-button" aria-label="閉じる">×</button></form>
+    <div id="collection-detail-content"></div>
+  </dialog>
   <dialog id="account-dialog" class="account-dialog">
     <form method="dialog" class="dialog-top"><strong>アカウント</strong><button class="close-button" aria-label="閉じる">×</button></form>
     <div id="account-content"></div>
